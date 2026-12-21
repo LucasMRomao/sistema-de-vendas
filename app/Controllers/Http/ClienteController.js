@@ -1,54 +1,69 @@
 'use strict'
 
-const Cliente = use("App/Models/Cliente")
+const Cliente = use('App/Models/Cliente')
 
-class UsuarioController {
+class ClienteController {
 
     async index(){
         return await Cliente.all()
     }
 
     async show({ params }){
-        const cliente = await Cliente.findOrFail(params.id)
-        return cliente
+        return await Cliente.findOrFail(params.id)
     }
 
     async store({ request }){
         const data = request.only([
             'nome',
+            'cpf',
             'endereco',
             'telefone',
             'email',
+            'limite',
             'ativo'
         ])
 
-        const cliente = await Usuario.create(data)
-        return cliente
+        return await Cliente.create(data)
     }
 
     async update({ params, request }){
-        const cliente = await Usuario.findOrFail(params.id)
+        const cliente = await Cliente.findOrFail(params.id)
+
         const data = request.only([
             'nome',
+            'cpf',
             'endereco',
             'telefone',
             'email',
+            'limite',
             'ativo'
         ])
+
         cliente.merge(data)
+
         await cliente.save()
+
         return cliente
     }
 
     async destroy({ params }){
         const cliente = await Cliente.findOrFail(params.id)
-        return await cliente.delete()
+
+        await cliente.delete()
+
+        return { success: true }
     }
 
-    async getUsersByName({ request }){
-        const data = request.only(['nome'])
-        return Usuario.getUsersByName(data.nome)
+    async getClientesByName({ request }){
+        const nome = (request.input('nome') || '').trim()
+
+        if (!nome){
+            return []
+        }
+
+        return await Cliente.getClientesByName(nome)
     }
+
 }
 
-module.exports = UsuarioController
+module.exports = ClienteController

@@ -9,17 +9,24 @@ function createWindow () {
   let cadastroProdutosWindow = null;
   let cadastroClientesWindow = null;
   let configuracoesWindow = null;
+  let loginWindow = null;
+  let mainWindow = null;
 
-  const loginWindow = new BrowserWindow({
-    show: false,
-    frame: false,
-    webPreferences: {
-      preload: path.join(__dirname, 'preload.js')
-    }
-  })
+  const abrirLogin = () => {
+    loginWindow = new BrowserWindow({
+      show: false,
+      frame: false,
+      webPreferences: { preload: path.join(__dirname, 'preload.js') }
+    });
+    loginWindow.loadFile(path.join(__dirname, 'sources/screens/login.html'));
+    loginWindow.once('ready-to-show', () => loginWindow && loginWindow.show());
+  };
+
+  abrirLogin();
 
   ipcMain.on('logar', (event) => {
-    const mainWindow = new BrowserWindow({
+    if (mainWindow && !mainWindow.isDestroyed()) return;
+    mainWindow = new BrowserWindow({
       frame: false,
       movable: true,
       webPreferences: {
@@ -27,9 +34,43 @@ function createWindow () {
       }
     })
 
-    mainWindow.loadURL(`file://${__dirname}/sources/screens/principal.html`)
-    loginWindow.close()
+    mainWindow.loadFile(path.join(__dirname, 'sources/screens/index.html'));
+    if (loginWindow && !loginWindow.isDestroyed()) loginWindow.close();
+    loginWindow = null;
   })
+
+  ipcMain.on('logout', (event) => {
+    const senderWindow = BrowserWindow.fromWebContents(event.sender);
+    if (!mainWindow || senderWindow !== mainWindow) return;
+
+    idUsuarioLogado = undefined;
+
+    [cadastroUsuariosWindow, cadastroProdutosWindow, cadastroClientesWindow, configuracoesWindow]
+      .forEach((win) => { if (win && !win.isDestroyed()) win.close(); });
+    cadastroUsuariosWindow = null;
+    cadastroProdutosWindow = null;
+    cadastroClientesWindow = null;
+    configuracoesWindow = null;
+
+    const janelaAnterior = mainWindow;
+
+    // Abre a tela de login antes de fechar o Dashboard. Isso evita que o
+    // evento window-all-closed encerre o Electron durante a transição.
+    loginWindow = new BrowserWindow({
+      show: false,
+      frame: false,
+      webPreferences: { preload: path.join(__dirname, 'preload.js') }
+    });
+
+    loginWindow.once('ready-to-show', () => {
+      if (!loginWindow || loginWindow.isDestroyed()) return;
+      loginWindow.show();
+      mainWindow = null;
+      if (janelaAnterior && !janelaAnterior.isDestroyed()) janelaAnterior.close();
+    });
+
+    loginWindow.loadFile(path.join(__dirname, 'sources/screens/login.html'));
+  });
 
   ipcMain.on('set-usuario-logado', (event, idUsuario) => {
     idUsuarioLogado = idUsuario;
@@ -123,17 +164,23 @@ function createWindow () {
     app.quit()
   })
 
+  ipcMain.on('minimize-window', (event) => {
+    BrowserWindow.fromWebContents(event.sender)?.minimize()
+  })
+
+  ipcMain.on('toggle-maximize-window', (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender)
+    if (!win) return
+    if (win.isMaximized()) win.unmaximize()
+    else win.maximize()
+  })
+
   ipcMain.on('set-title', (event, title) => {
     const webContents = event.sender
     const win = BrowserWindow.fromWebContents(webContents)
     win.setTitle(title)
   })
 
-  loginWindow.loadFile(`${__dirname}/sources/screens/login.html`)
-
-  loginWindow.once('ready-to-show', () => {
-    loginWindow.show()
-  })
 }
 
 app.whenReady().then(() => {

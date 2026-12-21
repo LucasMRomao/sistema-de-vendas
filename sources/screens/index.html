@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Sistema de Vendas</title>
+  <link rel="stylesheet" href="../css/bootstrap.min.css" />
+  <link rel="stylesheet" href="../css/theme.css" />
+  <link rel="stylesheet" href="../css/index.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Menu principal">
+      <div class="brand">
+        <div class="brand-mark">SV</div>
+        <div><strong>Sistema de Vendas</strong><span>GESTÃO COMERCIAL</span></div>
+      </div>
+      <div class="sidebar-label">MENU PRINCIPAL</div>
+      <nav class="main-nav">
+        <button class="nav-item active" type="button"><span class="nav-icon">⌂</span>Visão geral</button>
+        <button class="nav-item" type="button" disabled title="Módulo em desenvolvimento"><span class="nav-icon">▣</span>PDV <small>Em breve</small></button>
+        <button class="nav-item" type="button" disabled title="Módulo em desenvolvimento"><span class="nav-icon">↗</span>Vendas <small>Em breve</small></button>
+        <button class="nav-item" type="button" id="navClientes"><span class="nav-icon">♙</span>Clientes</button>
+        <button class="nav-item" type="button" id="navProdutos"><span class="nav-icon">▦</span>Produtos</button>
+        <button class="nav-item" type="button" disabled title="Módulo em desenvolvimento"><span class="nav-icon">▤</span>Fornecedores</button>
+        <button class="nav-item" type="button" disabled title="Módulo em desenvolvimento"><span class="nav-icon">◫</span>Estoque</button>
+        <button class="nav-item" type="button" disabled title="Módulo em desenvolvimento"><span class="nav-icon">▥</span>Caixa</button>
+        <button class="nav-item" type="button" disabled title="Módulo em desenvolvimento"><span class="nav-icon">▧</span>Relatórios</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="nav-item" type="button" id="navUsuarios"><span class="nav-icon">♧</span>Usuários</button>
+        <button class="nav-item" type="button" id="navConfiguracoes"><span class="nav-icon">⚙</span>Configurações</button>
+        <button class="nav-item logout-item" type="button" id="logoutButton"><span class="nav-icon">⇥</span>Sair da conta</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="titlebar">
+        <div class="titlebar-caption">Sistema de Vendas <span>/</span> Visão geral</div>
+        <div class="window-actions">
+          <button type="button" id="minimizeWindow" aria-label="Minimizar" title="Minimizar">—</button>
+          <button type="button" id="maximizeWindow" aria-label="Maximizar ou restaurar" title="Maximizar / Restaurar">□</button>
+          <button type="button" id="closeWindow" class="close-window" aria-label="Fechar" title="Fechar">×</button>
+        </div>
+      </header>
+
+      <section class="content-area">
+        <div class="page-heading">
+          <div><p class="eyebrow">PAINEL DE CONTROLE</p><h1>Visão geral</h1><p class="subtitle">Acompanhe e gerencie as principais áreas do seu negócio.</p></div>
+          <div class="heading-actions">
+            <div class="zoom-control" role="group" aria-label="Zoom da interface">
+              <button type="button" id="zoomOut" aria-label="Diminuir zoom" title="Diminuir zoom (Ctrl+-)">A−</button>
+              <button type="button" id="zoomReset" aria-label="Restaurar zoom" title="Restaurar zoom (Ctrl+0)">100%</button>
+              <button type="button" id="zoomIn" aria-label="Aumentar zoom" title="Aumentar zoom (Ctrl++)">A+</button>
+            </div>
+            <button class="theme-toggle" id="themeToggle" type="button" aria-label="Alternar tema"><span id="themeIcon">☾</span><span id="themeLabel">Tema escuro</span></button>
+          </div>
+        </div>
+
+        <section class="welcome-card">
+          <div><span class="welcome-kicker">GESTÃO COMERCIAL INTELIGENTE</span><h2>Bem-vindo ao seu espaço de gestão.</h2><p>Tenha seus recursos organizados e acesse rapidamente as ferramentas do sistema.</p></div>
+          <div class="welcome-symbol" aria-hidden="true">▥</div>
+        </section>
+
+        <div class="section-heading"><div><h2>Acesso rápido</h2><p>Atalhos para os módulos disponíveis.</p></div></div>
+        <section class="module-grid">
+          <button class="module-card" id="cardProdutos" type="button"><span class="module-symbol blue">▦</span><span class="module-title">Produtos</span><span class="module-description">Cadastre e consulte produtos.</span><span class="module-action">Acessar <b>→</b></span></button>
+          <button class="module-card" id="cardClientes" type="button"><span class="module-symbol teal">♙</span><span class="module-title">Clientes</span><span class="module-description">Gerencie sua base de clientes.</span><span class="module-action">Acessar <b>→</b></span></button>
+          <button class="module-card" id="cardUsuarios" type="button"><span class="module-symbol violet">♧</span><span class="module-title">Usuários</span><span class="module-description">Administre os acessos ao sistema.</span><span class="module-action">Acessar <b>→</b></span></button>
+          <button class="module-card" id="cardConfiguracoes" type="button"><span class="module-symbol amber">⚙</span><span class="module-title">Configurações</span><span class="module-description">Ajuste as preferências do sistema.</span><span class="module-action">Acessar <b>→</b></span></button>
+        </section>
+
+        <section class="status-panel"><div class="status-heading"><div><h2>Resumo do sistema</h2><p>Disponibilidade dos módulos nesta versão.</p></div><span class="status-pill"><i></i> Em desenvolvimento</span></div><div class="status-list"><div><span class="status-dot ready"></span><span>Cadastro de clientes</span><strong>Disponível</strong></div><div><span class="status-dot ready"></span><span>Cadastro de produtos</span><strong>Disponível</strong></div><div><span class="status-dot ready"></span><span>Cadastro de usuários</span><strong>Disponível</strong></div><div><span class="status-dot pending"></span><span>PDV e vendas</span><strong>Planejado</strong></div></div></section>
+        <footer class="app-footer">Sistema de Vendas <span>•</span> Gestão Comercial Inteligente</footer>
+      </section>
+    </main>
+  </div>
+  <script src="../js/jquery-3.6.4.min.js"></script>
+  <script src="../js/bootstrap.min.js"></script>
+  <script src="../js/index.js"></script>
+</body>
+</html>

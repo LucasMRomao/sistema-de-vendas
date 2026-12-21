@@ -32,6 +32,12 @@
                         </div>
                         <div class="col">
                             <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="cVisivelCpf" toogle-visibility="cpf">
+                                <label class="form-check-label" for="cVisivelCpf">CPF</label>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" role="switch" id="cVisivelEndereco" toogle-visibility="endereco">
                                 <label class="form-check-label" for="cVisivelEndereco">Endereço</label>
                             </div>
@@ -52,6 +58,12 @@
                             <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" role="switch" id="cVisivelLimite" toogle-visibility="limite">
                                 <label class="form-check-label" for="cVisivelLimite">Limite</label>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="cVisivelAtivo" toogle-visibility="ativo">
+                                <label class="form-check-label" for="cVisivelAtivo">Ativo</label>
                             </div>
                         </div>
                         <div class="col">
@@ -86,10 +98,12 @@
                         <tr>
                             <th style="display: none;">ID</th>
                             <th class="toogle-visibility-nome">Nome</th>
+                            <th class="toogle-visibility-cpf">CPF</th>
                             <th class="toogle-visibility-endereco">Endereço</th>
                             <th class="toogle-visibility-telefone">Telefone</th>
                             <th class="toogle-visibility-email">Email</th>
                             <th class="toogle-visibility-limite">Limite</th>
+                            <th class="toogle-visibility-ativo">Ativo</th>
                             <th class="toogle-visibility-acoes">Ações</th>
                         </tr>
                     </thead>
@@ -97,6 +111,30 @@
                     </tbody>
                 </table>
             </div>
+        </div>
+        <div class="col-12">
+            <span>Exibindo resultados: <span id="sInitCont"></span> - <span id="sFinalCont"></span> de <span id="sTotalResultados"></span></span>
+        </div>
+        <div class="col-12">
+            <nav aria-label="Page navigation example">
+                <ul class="pagination">
+                    <li class="page-item">
+                        <a class="page-link" href="#" aria-label="Previous" id="aPaginaAnterior">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                    <div id="dPaginacaoResultados" style="display: flex;">
+                        <li class="page-item"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                    </div>
+                    <li class="page-item">
+                    <a class="page-link" href="#" aria-label="Next" id="aPaginaPosterior">
+                      <span aria-hidden="true">&raquo;</span>
+                    </a>
+                  </li>
+                </ul>
+              </nav>
         </div>
 
         <!--Modals-->
@@ -119,8 +157,8 @@
                         </div>
                         <div class="mb-3">
                             <div class="input-group">
-                                <div class="input-group-text">Telefone</div>
-                                <input type="text" class="form-control" id="iTelefoneEditar">
+                                <div class="input-group-text">CPF</div>
+                                <input type="text" class="form-control" id="iCpfEditar">
                             </div>
                         </div>
                         <div class="mb-3">
@@ -131,14 +169,26 @@
                         </div>
                         <div class="mb-3">
                             <div class="input-group">
-                                <div class="input-group-text">Limite</div>
-                                <input type="text" class="form-control" id="iLimiteEditar">
+                                <div class="input-group-text">Telefone</div>
+                                <input type="text" class="form-control" id="iTelefoneEditar">
                             </div>
                         </div>
                         <div class="mb-3">
                             <div class="input-group">
-                                <div class="input-group-text">Ativo</div>
-                                <input type="checkbox" class="form-control" id="cAtivoEditar">
+                                <div class="input-group-text">Email</div>
+                                <input type="text" class="form-control" id="iEmailEditar">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="input-group">
+                                <div class="input-group-text">Limite</div>
+                                <input type="number" class="form-control" id="iLimiteEditar">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="cAtivoEditar">
+                                <label class="form-check-label" for="cAtivoEditar">Ativo</label>
                             </div>
                         </div>
                     </div>

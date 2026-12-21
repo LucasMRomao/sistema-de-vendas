@@ -1,39 +1,80 @@
-
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>Login</title>
-        <link rel="stylesheet" href="../css/bootstrap.min.css" />
-        <link rel="stylesheet" href="../css/style.css" />
-    </head>
-    <body>
-        <div class="wrapper fadeInDown">
-            <div id="formContent">
-              <!-- Tabs Titles -->
-          
-              <!-- Icon -->
-              <div class="row d-flex justify-content-center">
-                <div class="fadeIn first" style="width: 200px; height: 200px;">
-                  <img class="img-fluid" src="../icons/trabalho-em-equipe.png" id="icon" alt="User Icon" />
-                </div>
-              </div>
-          
-              <!-- Login Form -->
-              <input type="text" id="login" class="fadeIn second" name="login" placeholder="Usuário">
-              <input type="password" id="password" class="fadeIn third" name="login" placeholder="Senha">
-              <input type="button" id="bLogar" class="fadeIn fourth" value="Logar">
-          
-              <!-- Remind Passowrd -->
-              <div id="formFooter">
-                <!--<a class="underlineHover" href="#">Forgot Password?</a><br/>-->
-                <a class="underlineHover" href="#" id="bSair">Sair</a>
-              </div>
-          
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>Entrar | Sistema de Vendas</title>
+  <link rel="stylesheet" href="../css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/login.css">
+</head>
+<body>
+  <main class="login-shell">
+    <section class="brand-panel" aria-label="Sistema de Vendas">
+      <div class="brand-content">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" role="img">
+            <rect x="5" y="5" width="38" height="38" rx="12" fill="currentColor" opacity=".14"/>
+            <path d="M13 31V17h5l6 8 6-8h5v14h-5v-7l-6 7-6-7v7z" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="brand-eyebrow">GESTÃO COMERCIAL INTELIGENTE</span>
+        <h1>Seu negócio,<br><span>sob controle.</span></h1>
+        <p>Uma forma mais simples e eficiente de cuidar das vendas e da gestão do seu negócio.</p>
+      </div>
+      <div class="brand-footer">
+        <span class="status-dot"></span>
+        <span>Gestão com praticidade e confiança</span>
+      </div>
+      <div class="brand-decoration decoration-one"></div>
+      <div class="brand-decoration decoration-two"></div>
+    </section>
+
+    <section class="form-panel">
+      <div class="login-card">
+        <div class="mobile-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><rect x="5" y="5" width="38" height="38" rx="12" fill="currentColor" opacity=".14"/><path d="M13 31V17h5l6 8 6-8h5v14h-5v-7l-6 7-6-7v7z" fill="currentColor"/></svg>
+        </div>
+        <div class="form-heading">
+          <span class="form-eyebrow">BEM-VINDO DE VOLTA</span>
+          <h2>Acesse sua conta</h2>
+          <p>Informe seus dados para continuar.</p>
+        </div>
+
+        <form id="loginForm" autocomplete="on" novalidate>
+          <div class="field-group">
+            <label for="login">Usuário</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-3.2 2.8-5 7-5s6.5 1.8 7 5"/></svg>
+              <input type="text" id="login" name="username" placeholder="Digite seu usuário" autocomplete="username" autofocus>
             </div>
           </div>
-        <script type="text/javascript" src="../js/jquery-3.6.4.min.js"></script>
-        <script type="text/javascript" src="../js/bootstrap.min.js"></script>
-        <script type="text/javascript" src="../js/login.js"></script>
-    </body>
+
+          <div class="field-group">
+            <label for="password">Senha</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/></svg>
+              <input type="password" id="password" name="password" placeholder="Digite sua senha" autocomplete="current-password">
+            </div>
+          </div>
+
+          <button type="button" id="bLogar" class="login-button">
+            <span>Entrar no sistema</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+        </form>
+
+        <div class="form-bottom">
+          <span>Problemas para acessar? Procure o administrador.</span>
+          <button type="button" id="bSair" class="exit-button">Sair do sistema</button>
+        </div>
+      </div>
+      <div class="panel-footer">Sistema de Vendas <span>•</span> Gestão Comercial Inteligente</div>
+    </section>
+  </main>
+
+  <script src="../js/jquery-3.6.4.min.js"></script>
+  <script src="../js/bootstrap.min.js"></script>
+  <script src="../js/login.js"></script>
+</body>
 </html>

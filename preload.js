@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     abrirCadastroProdutos: () => ipcRenderer.send('abrir-cadastro-produtos'),
     abrirCadastroClientes: () => ipcRenderer.send('abrir-cadastro-clientes'),
     abrirTelaConfiguracoes: () => ipcRenderer.send('abrir-tela-configuracoes'),
+    abrirCadastroSetores: () => ipcRenderer.send('abrir-cadastro-setores'),
     fecharTelaAtual: () => ipcRenderer.send('fechar-tela-atual'),
     abrirPreVisualizacaoRelatorio: (html, nomeArquivo = 'Relatorio-de-clientes') => ipcRenderer.send('abrir-previsualizacao-relatorio', html, nomeArquivo),
     onCarregarConteudoRelatorio: (callback) => {

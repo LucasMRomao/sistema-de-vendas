@@ -58,19 +58,11 @@ function listarClientes(pagina){
     pagina == contPaginas ? $("#aPaginaPosterior").addClass("disabled") : $("#aPaginaPosterior").removeClass("disabled");
     if(!init) $("#aPaginaPosterior").addClass("disabled");
 
-    let ativos = {
-        nome: $("#cVisivelNome").is(":checked"),
-        endereco: $("#cVisivelEndereco").is(":checked"),
-        telefone: $("#cVisivelTelefone").is(":checked"),
-        email: $("#cVisivelEmail").is(":checked"),
-        ativo: $("#cVisivelAtivo").is(":checked")
-    }
-
-    if(!ativos.nome) $(".toogle-visibility-nome").hide()
-    if(!ativos.endereco) $(".toogle-visibility-endereco").hide()
-    if(!ativos.telefone) $(".toogle-visibility-telefone").hide()
-    if(!ativos.email) $(".toogle-visibility-email").hide()
-    if(!ativos.ativo) $(".toogle-visibility-ativo").hide()
+    // Aplica todas as opções de visibilidade, inclusive CPF, limite e ações.
+    ["nome", "cpf", "endereco", "telefone", "email", "limite", "ativo", "acoes"].forEach((campo) => {
+        const visivel = $("#cVisivel" + campo.charAt(0).toUpperCase() + campo.slice(1)).is(":checked");
+        $(".toogle-visibility-" + campo).toggle(visivel);
+    });
 }
 
 function getClientes(){
@@ -229,71 +221,116 @@ function getClientesByName(nome){
 }
 
 
-function montarCabecalhoTabela(ativos){
-    let retorno = '';
-    if(ativos.nome){retorno += '<th>Nome</th>';}
-    if(ativos.cpf){retorno += '<th>CPF</th>';}
-    if(ativos.endereco){retorno += '<th>Endereço</th>';}
-    if(ativos.telefone){retorno += '<th>Telefone</th>';}
-    if(ativos.email){retorno += '<th>Email</th>';}
-    if(ativos.limite){retorno += '<th>Limite</th>';}
-    if(ativos.ativo){retorno += '<th>Ativo</th>';}
-    return retorno;
+function escaparHtmlRelatorio(valor){
+    return String(valor ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
 }
 
-function montarCorpoTabela(ativos){
-    let retorno = '';
-
-    $("#tableClientes>tbody>tr").each((index, element) => {
-        retorno += '<tr>';
-        if(ativos.nome){
-            retorno += '<td>' + $(element).find("td.toogle-visibility-nome").find("input").val() + '</td>';
-        }
-        if(ativos.cpf){
-            retorno += '<td>' + $(element).find("td.toogle-visibility-cpf").find("input").val() + '</td>';
-        }
-        if(ativos.endereco){
-            retorno += '<td>' + $(element).find("td.toogle-visibility-endereco").find("input").val() + '</td>';
-        }
-        if(ativos.telefone){
-            retorno += '<td>' + $(element).find("td.toogle-visibility-telefone").find("input").val() + '</td>';
-        }
-        if(ativos.email){
-            retorno += '<td>' + $(element).find("td.toogle-visibility-email").find("input").val() + '</td>';
-        }
-        if(ativos.limite){
-            retorno += '<td>' + $(element).find("td.toogle-visibility-limite").find("input").val() + '</td>';
-        }
-        if(ativos.ativo){
-            retorno += '<td>' + ($(element).find("td.toogle-visibility-ativo").find("input").prop("checked") ? '<span>ATIVO</span>' : '<span>INATIVO</span>') + '</td>';
-        }
-        retorno += '</tr>';
-    });
-
-    return retorno;
+function obterCamposRelatorioClientes(){
+    return [
+        { chave: "nome", titulo: "Nome", checkbox: "#cVisivelNome" },
+        { chave: "cpf", titulo: "CPF", checkbox: "#cVisivelCpf" },
+        { chave: "endereco", titulo: "Endereço", checkbox: "#cVisivelEndereco" },
+        { chave: "telefone", titulo: "Telefone", checkbox: "#cVisivelTelefone" },
+        { chave: "email", titulo: "Email", checkbox: "#cVisivelEmail" },
+        { chave: "limite", titulo: "Limite", checkbox: "#cVisivelLimite" },
+        { chave: "ativo", titulo: "Ativo", checkbox: "#cVisivelAtivo" }
+    ].filter(campo => $(campo.checkbox).is(":checked"));
 }
 
-function montarTabelaClientesExportar(){
-    let ativos = {
-        nome: $("#cVisivelNome").is(":checked"),
-        cpf: $("#cVisivelCpf").is(":checked"),
-        endereco: $("#cVisivelEndereco").is(":checked"),
-        telefone: $("#cVisivelTelefone").is(":checked"),
-        email: $("#cVisivelEmail").is(":checked"),
-        limite: $("#cVisivelLimite").is(":checked"),
-        ativo: $("#cVisivelAtivo").is(":checked")
+function formatarLimiteRelatorio(valor){
+    if (valor === null || valor === undefined || valor === "") return "—";
+    const numero = Number(String(valor).replace(",", "."));
+    if (!Number.isFinite(numero)) return escaparHtmlRelatorio(valor);
+    return numero.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function montarRelatorioClientesHtml(){
+    const campos = obterCamposRelatorioClientes();
+    const dados = Array.isArray(clientes) ? clientes : [];
+
+    if (!campos.length) {
+        alert("Selecione pelo menos uma coluna para incluir no relatório.");
+        return null;
     }
 
-    let tabela = "<table>";
-    tabela += "<thead><tr>";
-    tabela += montarCabecalhoTabela(ativos);
-    tabela += "</tr></thead>";
-    tabela += "<tbody>";
-    tabela += montarCorpoTabela(ativos);
-    tabela += "</tbody>";
-    tabela += "</table>";
+    const cabecalho = campos.map(campo => `<th>${campo.titulo}</th>`).join("");
+    const linhas = dados.map(cliente => {
+        const celulas = campos.map(campo => {
+            let valor;
+            if (campo.chave === "ativo") {
+                valor = Number(cliente.ativo) === 1 ? "ATIVO" : "INATIVO";
+            } else if (campo.chave === "limite") {
+                valor = formatarLimiteRelatorio(cliente.limite);
+            } else {
+                valor = escaparHtmlRelatorio(cliente[campo.chave] ?? "—");
+            }
+            return `<td>${valor || "—"}</td>`;
+        }).join("");
+        return `<tr>${celulas}</tr>`;
+    }).join("");
 
-    return tabela;
+    const dataGeracao = new Date().toLocaleString("pt-BR");
+    const termoBusca = $("#iBuscarNome").val().trim();
+    const descricaoBusca = termoBusca
+        ? `<p class="report-filter">Filtro aplicado: nome contém <strong>${escaparHtmlRelatorio(termoBusca)}</strong></p>`
+        : "";
+
+    return `
+      <article class="sales-report">
+        <header class="report-header">
+          <div class="report-brand">
+            <span class="report-eyebrow">GESTÃO COMERCIAL INTELIGENTE</span>
+            <h1>Sistema de Vendas</h1>
+            <p>Relatório de clientes</p>
+          </div>
+          <div class="report-meta">
+            <span>Gerado em</span>
+            <strong>${dataGeracao}</strong>
+          </div>
+        </header>
+        <section class="report-summary">
+          <div><span>Registros encontrados</span><strong>${dados.length}</strong></div>
+          <div><span>Tipo de relatório</span><strong>Cadastro de clientes</strong></div>
+        </section>
+        ${descricaoBusca}
+        <div class="report-table-wrap">
+          <table class="report-table">
+            <thead><tr>${cabecalho}</tr></thead>
+            <tbody>${linhas || `<tr><td colspan="${campos.length}" class="report-empty">Nenhum cliente encontrado.</td></tr>`}</tbody>
+          </table>
+        </div>
+        <footer class="report-footer">
+          <span>Sistema de Vendas · Gestão Comercial</span>
+          <span>${dados.length} registro(s)</span>
+        </footer>
+      </article>
+      <style>
+        .sales-report{color:#172033;font-family:Arial,Helvetica,sans-serif;font-size:12px}
+        .report-header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding-bottom:22px;border-bottom:3px solid #2563eb}
+        .report-eyebrow{color:#2563eb;font-size:9px;font-weight:700;letter-spacing:1.4px}
+        .report-brand h1{margin:7px 0 3px;font-size:24px;color:#0f172a}
+        .report-brand p{margin:0;color:#64748b;font-size:13px}
+        .report-meta{display:flex;flex-direction:column;gap:5px;text-align:right;color:#64748b;font-size:10px}
+        .report-meta strong{color:#334155;font-size:11px}
+        .report-summary{display:flex;gap:12px;margin:20px 0}
+        .report-summary div{min-width:180px;padding:12px 15px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc}
+        .report-summary span{display:block;margin-bottom:5px;color:#64748b;font-size:10px}
+        .report-summary strong{color:#0f172a;font-size:17px}
+        .report-filter{margin:0 0 14px;color:#475569;font-size:10px}
+        .report-table-wrap{width:100%;overflow:visible}
+        .report-table{width:100%;border-collapse:collapse;table-layout:auto}
+        .report-table th{padding:10px 8px;border:1px solid #dbe3ef;background:#eff4fb;color:#334155;text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:.35px}
+        .report-table td{padding:9px 8px;border:1px solid #e2e8f0;color:#334155;font-size:10px;overflow-wrap:anywhere}
+        .report-table tbody tr:nth-child(even){background:#f8fafc}
+        .report-empty{text-align:center;color:#64748b;padding:24px!important}
+        .report-footer{display:flex;justify-content:space-between;gap:16px;margin-top:22px;padding-top:10px;border-top:1px solid #cbd5e1;color:#64748b;font-size:9px}
+        @media print{.report-table thead{display:table-header-group}.report-table tr{break-inside:avoid;page-break-inside:avoid}}
+      </style>`;
 }
 
 function atribuirClique(pagina){
@@ -322,6 +359,40 @@ function gerarPaginacao(contResultados){
 }
 
 $(async () => {
+
+    // Sincroniza tema e zoom com o Dashboard.
+    const temaSalvo = localStorage.getItem("sistema-vendas-theme");
+    document.documentElement.dataset.theme = temaSalvo === "dark" ? "dark" : "light";
+
+    const niveisZoom = [90, 100, 110, 120, 130, 140];
+    const zoomSalvo = Number(localStorage.getItem("sistema-vendas-zoom"));
+    const aplicarZoom = (nivel) => {
+        document.body.style.zoom = `${nivel}%`;
+        document.documentElement.dataset.zoom = String(nivel);
+        localStorage.setItem("sistema-vendas-zoom", String(nivel));
+    };
+    aplicarZoom(niveisZoom.includes(zoomSalvo) ? zoomSalvo : 100);
+
+    $(document).on("keydown", (event) => {
+        if (!event.ctrlKey && !event.metaKey) return;
+        if (!["+", "=", "-", "_", "0"].includes(event.key)) return;
+        event.preventDefault();
+        const atual = Number(document.documentElement.dataset.zoom || 100);
+        const indice = niveisZoom.indexOf(atual);
+        const proximo = event.key === "0" ? 100 :
+            niveisZoom[Math.max(0, Math.min(niveisZoom.length - 1, indice + (["-", "_"].includes(event.key) ? -1 : 1)))];
+        aplicarZoom(proximo);
+    });
+
+    document.addEventListener("wheel", (event) => {
+        if (!event.ctrlKey && !event.metaKey) return;
+        event.preventDefault();
+        const atual = Number(document.documentElement.dataset.zoom || 100);
+        const indice = niveisZoom.indexOf(atual);
+        const proximoIndice = Math.max(0, Math.min(niveisZoom.length - 1, indice + (event.deltaY < 0 ? 1 : -1)));
+        aplicarZoom(niveisZoom[proximoIndice]);
+    }, { passive: false });
+
 
     await fetch("../js/config.json").then(response => response.text()).then(text => {
         CONFIG = JSON.parse(text);
@@ -358,26 +429,15 @@ $(async () => {
     });
 
     $("#bExportarDadosClientes").click(() => {
-        let tabelasClientes = montarTabelaClientesExportar();
-        console.log(tabelasClientes);
-        let style = "<style>";
-        style += "table {width: 100%;font: 20px Calibri;}";
-        style += "table, th, td {border: solid 1px #DDD; border-collapse: collapse;";
-        style += "padding: 2px 3px;text-align: center;}";
-        style += "</style>";
+        if (!Array.isArray(clientes)) {
+            alert("Aguarde o carregamento dos clientes antes de exportar.");
+            return;
+        }
 
-        let win = window.open("", "", "height=700, width=700");
-        win.document.write("<html><head>");
-        win.document.write("<title>Lista de clientes</title>");
-        win.document.write(style);
-        //win.document.write("<link rel='stylesheet' href='../css/bootstrap.min.css' />");
-        win.document.write("</head>");
-        win.document.write("<body>");
-        win.document.write(tabelasClientes);
-        win.document.write("</body></html>");
+        const htmlRelatorio = montarRelatorioClientesHtml();
+        if (!htmlRelatorio) return;
 
-        win.document.close();
-        win.print();
+        window.electronAPI.abrirPreVisualizacaoRelatorio(htmlRelatorio);
     });
 
     $("#aPaginaAnterior").click(() => {

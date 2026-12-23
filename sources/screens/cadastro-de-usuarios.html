@@ -1,164 +1,77 @@
-<html>
-    <head>
-        <title></title>
-        <link rel="stylesheet" href="../css/bootstrap.min.css" />
-        <link rel="stylesheet" href="../css/cadastro-de-usuarios.css" />
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    </head>
-    <body>
-        <div class="row">
-            <div class="col-12" style="margin-bottom: 20px;">
-                <div class="btn-group" role="group" aria-label="Basic example">
-                    <button type="button" class="btn btn-success" data-bs-toggle='modal' data-bs-target='#modalEditarUsuario' id="bCadastrarUsuario">Cadastrar novo usuário</button>&nbsp;
-                    <button type="button" class="btn btn-success" id="bExportarDadosUsuarios">Exportar dados</button>
-                </div>
-                <div style="width: 50px; height: 50px; float:right;">
-                    <img class="img-fluid" src="../icons/cancel.png" id="bFechar"/>
-                </div>
-            </div>
-            <div class="col-12">
-                <div class="alert alert-primary" role="alert">
-                    <div class="row">
-                        <div class="col">
-                            <span><b>Selecionar campos visíveis</b></span>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" role="switch" id="cVisivelNome" toogle-visibility="nome">
-                                <label class="form-check-label" for="cVisivelNome">Nome</label>
-                            </div>
-                        </div>
-                        <div class="col">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" role="switch" id="cVisivelUsuario" toogle-visibility="usuario">
-                                <label class="form-check-label" for="cVisivelUsuario">Usuário</label>
-                            </div>
-                        </div>
-                        <div class="col">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" role="switch" id="cVisivelEmail" toogle-visibility="email">
-                                <label class="form-check-label" for="cVisivelEmail">Email</label>
-                            </div>
-                        </div>
-                        <div class="col">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" role="switch" id="cVisivelSenha" toogle-visibility="senha">
-                                <label class="form-check-label" for="cVisivelSenha">Senha</label>
-                            </div>
-                        </div>
-                        <div class="col">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" role="switch" id="cVisivelTipo" toogle-visibility="tipo">
-                                <label class="form-check-label" for="cVisivelTipo">Tipo</label>
-                            </div>
-                        </div>
-                        <div class="col">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" role="switch" id="cVisivelAcoes" toogle-visibility="acoes">
-                                <label class="form-check-label" for="cVisivelAcoes">Ações</label>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12">
-                <div class="alert alert-primary">
-                    <div class="row">
-                        <div class="col-12">
-                            <span><b>Buscar usuário</b></span>
-                        </div>
-                        <div class="col-12">
-                            <div class="input-group mb-3">
-                                <select class="form-control" id="sBuscarPor" onchange="changeBuscar()">
-                                    <option value="Nome">Nome</option>
-                                    <option value="Usuario">Usuário</option>
-                                    <option value="Email">Email</option>
-                                    <option value="Tipo">Tipo</option>
-                                </select>
-                                <input type="text" class="form-control" id="iBuscarNome" placeholder="Digite o nome aqui" aria-label="Username" aria-describedby="basic-addon1">
-                                <input type="text" style="display: none;" class="form-control" id="iBuscarUsuario" placeholder="Digite o usuário" aria-label="Username" aria-describedby="basic-addon1">
-                                <input type="text" style="display: none;" class="form-control" id="iBuscarEmail" placeholder="Digite o email aqui" aria-label="Username" aria-describedby="basic-addon1">
-                                <select style="display: none;" class="form-control" id="iBuscarTipo"></select>
-                              </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12">
-                <table class="table  table-primary table-hover" id="tableUsuarios">
-                    <thead>
-                        <tr>
-                            <th style="display: none;">ID</th>
-                            <th class="toogle-visibility-nome">Nome</th>
-                            <th class="toogle-visibility-usuario">Usuário</th>
-                            <th class="toogle-visibility-email">Email</th>
-                            <th class="toogle-visibility-senha">Senha</th>
-                            <th class="toogle-visibility-tipo">Tipo</th>
-                            <th class="toogle-visibility-acoes">Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro de Usuários | Sistema de Vendas</title>
+  <link rel="stylesheet" href="../css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/cadastro-de-usuarios.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+</head>
+<body>
+<main class="users-page">
+  <header class="page-header">
+    <div class="page-heading">
+      <div class="heading-icon"><i class="fa fa-user-shield" aria-hidden="true"></i></div>
+      <div><span class="eyebrow">GESTÃO COMERCIAL</span><h1>Usuários</h1><p>Gerencie os acessos e os perfis de usuários do sistema.</p></div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-outline-secondary" id="bExportarDadosUsuarios"><i class="fa fa-download"></i> Exportar dados</button>
+      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalEditarUsuario" id="bCadastrarUsuario"><i class="fa fa-plus"></i> Cadastrar usuário</button>
+      <button type="button" class="window-close" id="bFechar" title="Fechar janela" aria-label="Fechar janela"><i class="fa fa-times"></i></button>
+    </div>
+  </header>
 
-        <!--Modals-->
-        <div class="modal fade" id="modalEditarUsuario" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="modalEditarUsuarioTitulo">Editar usuário</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div>
-                            <input type="hidden" id="idClienteEditar"/>
-                        </div>
-                        <div class="mb-3">
-                            <div class="input-group">
-                                <div class="input-group-text">Nome</div>
-                                <input type="text" class="form-control" id="iNomeEditar">
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <div class="input-group">
-                                <div class="input-group-text">Endereço</div>
-                                <input type="text" class="form-control" id="iEnderecoEditar">
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <div class="input-group">
-                                <div class="input-group-text">Telefone</div>
-                                <input type="text" class="form-control" id="iTelefoneEditar">
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <div class="input-group">
-                                <div class="input-group-text">Email</div>
-                                <input type="text" class="form-control" id="iEmailEditar">
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <div class="input-group">
-                                <div class="input-group-text">Ativo</div>
-                                <input type="checkbox" class="form-control" id="iAtivoEditar">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" onclick="limparEdicao();">Cancelar</button>
-                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal" onclick="salvarEdicao();">Salvar</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!--Fim Modals-->
+  <section class="content-card visibility-card">
+    <div class="card-heading"><div><h2>Colunas da tabela</h2><p>Escolha quais informações deseja visualizar.</p></div><span class="section-icon"><i class="fa fa-sliders"></i></span></div>
+    <div class="visibility-options">
+      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="cVisivelNome" toogle-visibility="nome" checked><label class="form-check-label" for="cVisivelNome">Nome</label></div>
+      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="cVisivelUsuario" toogle-visibility="usuario" checked><label class="form-check-label" for="cVisivelUsuario">Usuário</label></div>
+      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="cVisivelEmail" toogle-visibility="email" checked><label class="form-check-label" for="cVisivelEmail">Email</label></div>
+      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="cVisivelSenha" toogle-visibility="senha" checked><label class="form-check-label" for="cVisivelSenha">Senha (somente visualização)</label></div>
+      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="cVisivelTipo" toogle-visibility="tipo" checked><label class="form-check-label" for="cVisivelTipo">Tipo</label></div>
+      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="cVisivelAcoes" toogle-visibility="acoes" checked><label class="form-check-label" for="cVisivelAcoes">Ações</label></div>
+    </div>
+  </section>
 
-        <script src="../js/jquery-3.6.4.min.js"></script>
-        <script src="../js/bootstrap.min.js"></script>
-        <script src="../js/cadastro-de-usuarios.js"></script>
-    </body>
-</html>
+  <section class="content-card search-card">
+    <div class="card-heading"><div><h2>Consultar usuários</h2><p>Pesquise por nome, usuário, email ou tipo de acesso.</p></div><span class="section-icon"><i class="fa fa-search"></i></span></div>
+    <div class="search-controls">
+      <div class="search-field"><label for="sBuscarPor">Pesquisar por</label><select class="form-select" id="sBuscarPor" onchange="changeBuscar()"><option value="Nome">Nome</option><option value="Usuario">Usuário</option><option value="Email">Email</option><option value="Tipo">Tipo</option></select></div>
+      <div class="search-field"><label for="iBuscarNome">Nome</label><input type="text" class="form-control" id="iBuscarNome" placeholder="Digite o nome"></div>
+      <div class="search-field"><label for="iBuscarUsuario">Usuário</label><input type="text" class="form-control" id="iBuscarUsuario" placeholder="Digite o usuário" style="display:none"></div>
+      <div class="search-field"><label for="iBuscarEmail">Email</label><input type="text" class="form-control" id="iBuscarEmail" placeholder="Digite o email" style="display:none"></div>
+      <div class="search-field"><label for="iBuscarTipo">Tipo de usuário</label><select class="form-select" id="iBuscarTipo" style="display:none"><option value="0">Todos</option></select></div>
+    </div>
+  </section>
+
+  <section class="content-card table-card">
+    <div class="table-heading"><div><h2>Lista de usuários</h2><p>Contas e níveis de acesso cadastrados.</p></div><span class="table-label"><i class="fa fa-list"></i> Cadastro</span></div>
+    <div class="table-responsive">
+      <table class="table users-table" id="tableUsuarios">
+        <thead><tr><th style="display:none">ID</th><th class="toogle-visibility-nome">Nome</th><th class="toogle-visibility-usuario">Usuário</th><th class="toogle-visibility-email">Email</th><th class="toogle-visibility-senha">Senha</th><th class="toogle-visibility-tipo">Tipo</th><th class="toogle-visibility-acoes">Ações</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div class="modal fade" id="modalEditarUsuario" tabindex="-1" aria-labelledby="modalEditarUsuarioTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content user-modal">
+    <div class="modal-header"><div><span class="eyebrow">GESTÃO DE ACESSO</span><h5 class="modal-title" id="modalEditarUsuarioTitulo">Editar usuário</h5></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="idUsuarioEditar"><input type="hidden" id="iUsuarioAntigoEditar">
+      <div class="form-field"><label for="iNomeEditar">Nome completo</label><input type="text" class="form-control" id="iNomeEditar" placeholder="Nome do usuário"></div>
+      <div class="form-grid">
+        <div class="form-field"><label for="iUsuarioEditar">Nome de usuário</label><div class="input-group"><input type="text" class="form-control" id="iUsuarioEditar" placeholder="Usuário de acesso" disabled><button type="button" class="btn btn-outline-secondary" id="btnToogleAlterarUsuario" onclick="toogleDisabledInputUsuario($(this).attr('indice-usuario'))" title="Alterar nome de usuário"><i class="fa fa-pencil"></i></button></div></div>
+        <div class="form-field"><label for="sTipoUsuarioEditar">Tipo de usuário</label><select class="form-select" id="sTipoUsuarioEditar"></select></div>
+      </div>
+      <div class="form-field"><label for="iEmailEditar">Email</label><input type="email" class="form-control" id="iEmailEditar" placeholder="usuario@empresa.com"></div>
+      <div class="reset-password" id="divResetarSenha"><div><strong>Senha de acesso</strong><small>Redefine a senha para o padrão configurado pelo sistema.</small></div><button type="button" class="btn btn-outline-warning" onclick="resetarSenhaUsuarioEditando()"><i class="fa fa-key"></i> Resetar senha</button></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" onclick="limparEdicao()">Cancelar</button><button type="button" class="btn btn-primary" data-bs-dismiss="modal" onclick="salvarEdicao()"><i class="fa fa-check"></i> Salvar usuário</button></div>
+  </div></div>
+</div>
+<script src="../js/jquery-3.6.4.min.js"></script><script src="../js/bootstrap.min.js"></script><script src="../js/cadastro-de-usuarios.js"></script>
+</body></html>

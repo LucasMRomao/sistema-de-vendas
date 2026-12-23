@@ -34,6 +34,7 @@ function cadastrarUsuario(){
     $("#btnToogleAlterarUsuario").hide();
     $("#divResetarSenha").hide();
     $("#iUsuarioEditar").removeAttr("disabled");
+    $("#sTipoUsuarioEditar").html("<option></option>");
 }
 
 function editar(i){
@@ -47,7 +48,7 @@ function editar(i){
     $("#iUsuarioEditar").val(user.usuario);
     $("#iNomeEditar").val(user.nome);
     $("#iEmailEditar").val(user.email);
-    $("#sTipoUsuarioEditar").val(user.tipo_usuario_id)
+    $("#sTipoUsuarioEditar").val(user.tipo_usuario_id);
 }
 
 function excluir(i){
@@ -368,7 +369,134 @@ function montarTabelaUsuariosExportar(){
     return tabela;
 }
 
+
+function escaparHtmlRelatorioUsuarios(valor) {
+    return String(valor == null ? "" : valor)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function obterTipoUsuarioRelatorio(usuario) {
+    if (!Array.isArray(tiposUsuario)) return "Não informado";
+    const tipo = tiposUsuario.find(item => String(item.id) === String(usuario.tipo_usuario_id));
+    return tipo && tipo.descricao ? tipo.descricao : "Não informado";
+}
+
+function exportarUsuarios() {
+    if (!Array.isArray(usuarios)) {
+        alert("Aguarde o carregamento dos usuários antes de exportar.");
+        return;
+    }
+
+    // Senhas e ações são deliberadamente excluídas do PDF.
+    const campos = [
+        { id: "cVisivelNome", titulo: "Nome", valor: usuario => escaparHtmlRelatorioUsuarios(usuario.nome || "—") },
+        { id: "cVisivelUsuario", titulo: "Usuário", valor: usuario => escaparHtmlRelatorioUsuarios(usuario.usuario || "—") },
+        { id: "cVisivelEmail", titulo: "Email", valor: usuario => escaparHtmlRelatorioUsuarios(usuario.email || "—") },
+        { id: "cVisivelTipo", titulo: "Tipo de usuário", valor: usuario => escaparHtmlRelatorioUsuarios(obterTipoUsuarioRelatorio(usuario)) }
+    ].filter(campo => $("#" + campo.id).is(":checked"));
+
+    if (!campos.length) {
+        alert("Selecione pelo menos uma coluna exportável: Nome, Usuário, Email ou Tipo.");
+        return;
+    }
+
+    if (!usuarios.length) {
+        alert("Não há usuários para exportar com os filtros atuais.");
+        return;
+    }
+
+    const cabecalho = campos.map(campo => `<th>${campo.titulo}</th>`).join("");
+    const linhas = usuarios.map(usuario => {
+        const celulas = campos.map(campo => `<td>${campo.valor(usuario)}</td>`).join("");
+        return `<tr>${celulas}</tr>`;
+    }).join("");
+
+    const agora = new Date().toLocaleString("pt-BR");
+    const htmlRelatorio = `
+      <section class="report">
+        <header class="report-header">
+          <div>
+            <span class="report-eyebrow">GESTÃO COMERCIAL INTELIGENTE</span>
+            <h1>Sistema de Vendas</h1>
+            <h2>Relatório de usuários</h2>
+            <p>Contas e níveis de acesso cadastrados no sistema.</p>
+          </div>
+          <div class="report-meta">
+            <strong>RELATÓRIO</strong>
+            <span>Emitido em ${escaparHtmlRelatorioUsuarios(agora)}</span>
+            <span>${usuarios.length} usuário(s)</span>
+          </div>
+        </header>
+        <table class="report-table">
+          <thead><tr>${cabecalho}</tr></thead>
+          <tbody>${linhas}</tbody>
+        </table>
+        <footer class="report-footer">
+          <span>Sistema de Vendas · Gestão Comercial Inteligente</span>
+          <span>Documento gerado em ${escaparHtmlRelatorioUsuarios(agora)}</span>
+        </footer>
+      </section>
+      <style>
+        *{box-sizing:border-box}
+        .report{width:100%;color:#334155;font-family:Arial,Helvetica,sans-serif;font-size:10px}
+        .report-header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:0 0 20px;margin-bottom:20px;border-bottom:2px solid #2563eb}
+        .report-eyebrow{display:block;margin-bottom:7px;color:#2563eb;font-size:8px;font-weight:700;letter-spacing:1.3px}
+        .report-header h1{margin:0;color:#0f172a;font-size:22px;font-weight:700}
+        .report-header h2{margin:9px 0 4px;color:#1e293b;font-size:15px}
+        .report-header p{margin:0;color:#64748b;font-size:9px}
+        .report-meta{display:flex;flex-direction:column;gap:5px;min-width:150px;color:#64748b;text-align:right;font-size:8px}
+        .report-meta strong{color:#2563eb;font-size:9px;letter-spacing:.8px}
+        .report-table{width:100%;border-collapse:collapse;table-layout:auto}
+        .report-table th{padding:10px 9px;border:1px solid #dbe3ef;background:#eff4fb;color:#334155;text-align:left;font-size:8px;text-transform:uppercase;letter-spacing:.4px}
+        .report-table td{padding:9px;border:1px solid #e2e8f0;color:#334155;font-size:9px;overflow-wrap:anywhere}
+        .report-table tbody tr:nth-child(even){background:#f8fafc}
+        .report-footer{display:flex;justify-content:space-between;gap:16px;margin-top:22px;padding-top:10px;border-top:1px solid #e2e8f0;color:#64748b;font-size:8px}
+        @media print{.report-table thead{display:table-header-group}.report-table tr{break-inside:avoid}}
+      </style>`;
+
+    if (!window.electronAPI || typeof window.electronAPI.abrirPreVisualizacaoRelatorio !== "function") {
+        alert("A pré-visualização de relatórios não está disponível nesta janela. Verifique a integração do Electron.");
+        return;
+    }
+
+    window.electronAPI.abrirPreVisualizacaoRelatorio(htmlRelatorio, "Relatorio-de-usuarios");
+}
+
 $(async () => {
+
+    // Sincroniza tema e zoom com o Dashboard.
+    const temaSalvo = localStorage.getItem("sistema-vendas-theme");
+    document.documentElement.dataset.theme = temaSalvo === "dark" ? "dark" : "light";
+    const niveisZoom = [90, 100, 110, 120, 130, 140];
+    const zoomSalvo = Number(localStorage.getItem("sistema-vendas-zoom"));
+    const aplicarZoom = (nivel) => {
+        document.body.style.zoom = `${nivel}%`;
+        document.documentElement.dataset.zoom = String(nivel);
+        localStorage.setItem("sistema-vendas-zoom", String(nivel));
+    };
+    aplicarZoom(niveisZoom.includes(zoomSalvo) ? zoomSalvo : 100);
+    $(document).on("keydown", (event) => {
+        if (!event.ctrlKey && !event.metaKey) return;
+        if (!["+", "=", "-", "_", "0"].includes(event.key)) return;
+        event.preventDefault();
+        const atual = Number(document.documentElement.dataset.zoom || 100);
+        const indice = niveisZoom.indexOf(atual);
+        const proximo = event.key === "0" ? 100 :
+            niveisZoom[Math.max(0, Math.min(niveisZoom.length - 1, indice + (["-", "_"].includes(event.key) ? -1 : 1)))];
+        aplicarZoom(proximo);
+    });
+    document.addEventListener("wheel", (event) => {
+        if (!event.ctrlKey && !event.metaKey) return;
+        event.preventDefault();
+        const atual = Number(document.documentElement.dataset.zoom || 100);
+        const indice = niveisZoom.indexOf(atual);
+        aplicarZoom(niveisZoom[Math.max(0, Math.min(niveisZoom.length - 1, indice + (event.deltaY < 0 ? 1 : -1)))]);
+    }, { passive: false });
+
 
     await fetch("../js/config.json").then(response => response.text()).then(text => {
         CONFIG = JSON.parse(text);
@@ -440,26 +568,5 @@ $(async () => {
         getUsersByTipo($("#iBuscarTipo option:selected").val())
     });
 
-    $("#bExportarDadosUsuarios").click(() => {
-        let tabelaUsuarios = montarTabelaUsuariosExportar();
-        console.log(tabelaUsuarios);
-        let style = "<style>";
-        style += "table {width: 100%;font: 20px Calibri;}";
-        style += "table, th, td {border: solid 1px #DDD; border-collapse: collapse;";
-        style += "padding: 2px 3px;text-align: center;}";
-        style += "</style>";
-
-        let win = window.open("", "", "height=700, width=700");
-        win.document.write("<html><head>");
-        win.document.write("<title>Lista de funcionários</title>");
-        win.document.write(style);
-        //win.document.write("<link rel='stylesheet' href='../css/bootstrap.min.css' />");
-        win.document.write("</head>");
-        win.document.write("<body>");
-        win.document.write(tabelaUsuarios);
-        win.document.write("</body></html>");
-
-        win.document.close();
-        win.print();
-    });
+    $("#bExportarDadosUsuarios").click(exportarUsuarios);
 })

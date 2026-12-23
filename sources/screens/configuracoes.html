@@ -1,55 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Configurações | Sistema de Vendas</title>
+  <link rel="stylesheet" href="../css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/configuracoes.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+</head>
+<body>
+  <header class="settings-titlebar">
+    <div class="titlebar-caption"><span class="brand-mini">SV</span> Sistema de Vendas <span class="crumb">/</span> Configurações</div>
+    <div class="window-actions">
+      <button type="button" id="minimizeWindow" title="Minimizar" aria-label="Minimizar">—</button>
+      <button type="button" id="maximizeWindow" title="Maximizar / Restaurar" aria-label="Maximizar ou restaurar">□</button>
+      <button type="button" id="closeWindow" class="close-window" title="Fechar" aria-label="Fechar">×</button>
+    </div>
+  </header>
 
-<!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>Login</title>
-        <link rel="stylesheet" href="../css/bootstrap.min.css" />
-        <link rel="stylesheet" href="../css/configuracoes.css" />
-    </head>
-    <body>
-        <div class="wrapper fadeInDown">
-            <div id="formContent">
-              <!-- Tabs Titles -->
-          
-              <!-- Icon -->
-              <div class="row d-flex justify-content-center">
-                <div class="fadeIn first" style="width: 200px; height: 200px;">
-                  <img class="img-fluid" src="../icons/trabalho-em-equipe.png" id="icon" alt="User Icon" />
-                </div>
-              </div>
-          
-              <input type="button" id="bAlterarSenha" class="fadeIn fourth" value="Alterar senha">
-          
-              <!-- Remind Passowrd -->
-              <div id="formFooter">
-                <!--<a class="underlineHover" href="#">Forgot Password?</a><br/>-->
-                <a class="underlineHover" href="#" id="bVoltar">Voltar</a>
-              </div>
-          
-            </div>
+  <main class="settings-page">
+    <section class="page-heading">
+      <div class="heading-copy">
+        <p class="eyebrow">PREFERÊNCIAS E ADMINISTRAÇÃO</p>
+        <h1>Configurações</h1>
+        <p class="subtitle">Gerencie os cadastros auxiliares e a segurança da sua conta.</p>
+      </div>
+      <div class="heading-actions">
+        <div class="zoom-control" role="group" aria-label="Zoom da interface">
+          <button type="button" id="zoomOut" title="Diminuir zoom (Ctrl+-)" aria-label="Diminuir zoom">A−</button>
+          <button type="button" id="zoomReset" title="Restaurar zoom (Ctrl+0)" aria-label="Restaurar zoom">100%</button>
+          <button type="button" id="zoomIn" title="Aumentar zoom (Ctrl++)" aria-label="Aumentar zoom">A+</button>
         </div>
+        <button type="button" class="theme-toggle" id="themeToggle"><span id="themeIcon" aria-hidden="true">☾</span><span id="themeLabel">Tema escuro</span></button>
+      </div>
+    </section>
 
-        <div class="modal" id="modalNovaSenha" tabindex="-1">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Alterar senha</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <input type="password" id="iNovaSenha" class="fadeIn" name="novaSenha" placeholder="Nova senha">
-                    <input type="password" id="iConfirmarSenha" class="fadeIn" name="novaSenha" placeholder="Confirmar senha">
-                    <input type="button" id="bConfirmaAlterarSenha" class="fadeIn" value="Alterar">
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                </div>
-                </div>
-            </div>
-        </div>
-        <script type="text/javascript" src="../js/jquery-3.6.4.min.js"></script>
-        <script type="text/javascript" src="../js/bootstrap.min.js"></script>
-        <script type="text/javascript" src="../js/configuracoes.js"></script>
-    </body>
+    <section class="settings-banner">
+      <div class="banner-copy">
+        <span class="banner-kicker">GESTÃO COMERCIAL INTELIGENTE</span>
+        <h2>Deixe o sistema organizado do seu jeito.</h2>
+        <p>Acesse as ferramentas de configuração para manter os cadastros e os dados de acesso atualizados.</p>
+      </div>
+      <div class="banner-art" aria-hidden="true"><i class="fa fa-sliders"></i></div>
+    </section>
+
+    <section class="settings-section">
+      <div class="section-heading"><div><h2>Administração</h2><p>Cadastros que apoiam a organização dos produtos e da operação.</p></div></div>
+      <div class="settings-grid">
+        <button type="button" class="setting-card" id="bCadastroSetores">
+          <span class="setting-icon blue"><i class="fa fa-th-large"></i></span>
+          <span class="setting-card-title">Cadastro de setores</span>
+          <span class="setting-card-description">Organize os setores utilizados para classificar os produtos cadastrados.</span>
+          <span class="setting-card-action">Acessar cadastro <i class="fa fa-arrow-right"></i></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="settings-section security-section">
+      <div class="section-heading"><div><h2>Segurança da conta</h2><p>Cuide dos dados de acesso utilizados para entrar no sistema.</p></div></div>
+      <div class="security-card">
+        <span class="security-icon"><i class="fa fa-lock"></i></span>
+        <div class="security-copy"><strong>Alterar senha</strong><p>Atualize sua senha de acesso periodicamente para proteger sua conta.</p></div>
+        <button type="button" class="btn btn-outline-primary" id="bAlterarSenha">Alterar senha <i class="fa fa-arrow-right"></i></button>
+      </div>
+    </section>
+    <footer class="settings-footer">Sistema de Vendas <span>•</span> Gestão Comercial Inteligente</footer>
+  </main>
+
+  <div class="modal fade" id="modalNovaSenha" tabindex="-1" aria-labelledby="modalNovaSenhaTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content password-modal">
+      <div class="modal-header">
+        <div><span class="eyebrow">SEGURANÇA DA CONTA</span><h5 class="modal-title" id="modalNovaSenhaTitulo">Alterar senha</h5></div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="password-field"><label for="iNovaSenha">Nova senha</label><input type="password" id="iNovaSenha" class="form-control" name="novaSenha" placeholder="Digite a nova senha" autocomplete="new-password"></div>
+        <div class="password-field"><label for="iConfirmarSenha">Confirmar nova senha</label><input type="password" id="iConfirmarSenha" class="form-control" name="confirmarSenha" placeholder="Digite novamente a nova senha" autocomplete="new-password"></div>
+        <p class="password-hint"><i class="fa fa-info-circle"></i> A senha deve possuir no mínimo 6 caracteres.</p>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button type="button" class="btn btn-primary" id="bConfirmaAlterarSenha"><i class="fa fa-check"></i> Salvar nova senha</button></div>
+    </div></div>
+  </div>
+
+  <script src="../js/jquery-3.6.4.min.js"></script>
+  <script src="../js/bootstrap.min.js"></script>
+  <script src="../js/configuracoes.js"></script>
+</body>
 </html>

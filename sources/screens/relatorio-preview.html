@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pré-visualização do relatório</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#0f172a;background:#e9eef5}
+    .toolbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 22px;color:#fff;background:#0f172a;box-shadow:0 2px 8px rgba(15,23,42,.18)}
+    .toolbar strong{font-size:15px}
+    .actions{display:flex;gap:10px}
+    button{border:0;border-radius:7px;padding:10px 16px;font-weight:600;cursor:pointer}
+    .cancel{color:#e2e8f0;background:#334155}
+    .save{color:#fff;background:#2563eb}
+    .save:disabled{opacity:.65;cursor:wait}
+    #preview{width:min(1100px,calc(100% - 40px));min-height:700px;margin:28px auto;padding:42px;background:#fff;box-shadow:0 8px 28px rgba(15,23,42,.12)}
+    .empty{color:#64748b;text-align:center;padding:100px 20px}
+    @media(max-width:700px){.toolbar{align-items:flex-start;flex-direction:column}#preview{width:calc(100% - 20px);padding:20px;margin:10px auto}}
+
+    /* A barra de ações aparece na pré-visualização, mas não deve sair no PDF. */
+    @media print{
+      .toolbar{display:none!important}
+      body{background:#fff!important}
+      #preview{
+        width:auto!important;
+        min-height:0!important;
+        margin:0!important;
+        padding:0!important;
+        box-shadow:none!important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar">
+    <strong>Pré-visualização · Relatório de clientes</strong>
+    <div class="actions">
+      <button class="cancel" id="cancelar" type="button">Fechar</button>
+      <button class="save" id="gerarPdf" type="button">Gerar PDF</button>
+    </div>
+  </header>
+  <main id="preview"><div class="empty">Preparando relatório...</div></main>
+  <script>
+    const areaPreview = document.getElementById('preview');
+    const botaoGerar = document.getElementById('gerarPdf');
+    let conteudoCarregado = false;
+
+    let nomeArquivoRelatorio = 'Relatorio-de-clientes';
+
+    window.electronAPI.onCarregarConteudoRelatorio((dados) => {
+      // Compatibilidade com chamadas antigas que enviavam somente o HTML.
+      if (typeof dados === 'string') {
+        areaPreview.innerHTML = dados;
+        nomeArquivoRelatorio = 'Relatorio-de-clientes';
+      } else {
+        areaPreview.innerHTML = dados.html || '';
+        nomeArquivoRelatorio = dados.nomeArquivo || 'Relatorio-de-clientes';
+      }
+      conteudoCarregado = true;
+    });
+
+    document.getElementById('cancelar').addEventListener('click', () => window.close());
+
+    botaoGerar.addEventListener('click', async () => {
+      if (!conteudoCarregado) return;
+      botaoGerar.disabled = true;
+      const textoOriginal = botaoGerar.textContent;
+      botaoGerar.textContent = 'Gerando PDF...';
+      try {
+        const resultado = await window.electronAPI.gerarPdfRelatorio(nomeArquivoRelatorio);
+        if (resultado && resultado.cancelado) return;
+        if (resultado && !resultado.cancelado && resultado.caminho) {
+          botaoGerar.textContent = 'PDF salvo!';
+          setTimeout(() => { botaoGerar.textContent = textoOriginal; }, 1800);
+        }
+      } catch (erro) {
+        console.error('Erro ao gerar PDF:', erro);
+        alert('Não foi possível gerar o PDF. Consulte o console para mais detalhes.');
+      } finally {
+        botaoGerar.disabled = false;
+        if (botaoGerar.textContent === 'Gerando PDF...') botaoGerar.textContent = textoOriginal;
+      }
+    });
+  </script>
+</body>
+</html>

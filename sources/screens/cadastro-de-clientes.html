@@ -1,208 +1,154 @@
-<html>
-    <head>
-        <title></title>
-        <link rel="stylesheet" href="../css/bootstrap.min.css" />
-        <link rel="stylesheet" href="../css/cadastro-de-usuarios.css" />
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    </head>
-    <body>
-        <div class="row">
-            <div class="col-12" style="margin-bottom: 20px;">
-                <div class="btn-group" role="group" aria-label="Basic example">
-                    <button type="button" class="btn btn-success" data-bs-toggle='modal' data-bs-target='#modalEditarCliente' id="bCadastrarCliente">Cadastrar novo cliente</button>&nbsp;
-                    <button type="button" class="btn btn-success" id="bExportarDadosClientes">Exportar dados</button>
-                </div>
-                <div style="width: 50px; height: 50px; float:right;">
-                    <img class="img-fluid" src="../icons/cancel.png" id="bFechar"/>
-                </div>
-            </div>
-            <div class="col-12">
-                <div class="alert alert-primary" role="alert">
-                    <div class="row">
-                        <div class="col">
-                            <span><b>Selecionar campos visíveis</b></span>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" role="switch" id="cVisivelNome" toogle-visibility="nome">
-                                <label class="form-check-label" for="cVisivelNome">Nome</label>
-                            </div>
-                        </div>
-                        <div class="col">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" role="switch" id="cVisivelCpf" toogle-visibility="cpf">
-                                <label class="form-check-label" for="cVisivelCpf">CPF</label>
-                            </div>
-                        </div>
-                        <div class="col">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" role="switch" id="cVisivelEndereco" toogle-visibility="endereco">
-                                <label class="form-check-label" for="cVisivelEndereco">Endereço</label>
-                            </div>
-                        </div>
-                        <div class="col">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" role="switch" id="cVisivelTelefone" toogle-visibility="telefone">
-                                <label class="form-check-label" for="cVisivelTelefone">Telefone</label>
-                            </div>
-                        </div>
-                        <div class="col">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" role="switch" id="cVisivelEmail" toogle-visibility="email">
-                                <label class="form-check-label" for="cVisivelEmail">Email</label>
-                            </div>
-                        </div>
-                        <div class="col">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" role="switch" id="cVisivelLimite" toogle-visibility="limite">
-                                <label class="form-check-label" for="cVisivelLimite">Limite</label>
-                            </div>
-                        </div>
-                        <div class="col">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" role="switch" id="cVisivelAtivo" toogle-visibility="ativo">
-                                <label class="form-check-label" for="cVisivelAtivo">Ativo</label>
-                            </div>
-                        </div>
-                        <div class="col">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" role="switch" id="cVisivelAcoes" toogle-visibility="acoes">
-                                <label class="form-check-label" for="cVisivelAcoes">Ações</label>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12">
-                <div class="alert alert-primary">
-                    <div class="row">
-                        <div class="col-12">
-                            <span><b>Buscar cliente</b></span>
-                        </div>
-                        <div class="col-12">
-                            <div class="input-group mb-3">
-                                <select class="form-control" id="sBuscarPor" onchange="changeBuscar()">
-                                    <option value="Nome">Nome</option>
-                                </select>
-                                <input type="text" class="form-control" id="iBuscarNome" placeholder="Digite o nome aqui" aria-label="Username" aria-describedby="basic-addon1">
-                              </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-12">
-                <table class="table  table-primary table-hover" id="tableClientes">
-                    <thead>
-                        <tr>
-                            <th style="display: none;">ID</th>
-                            <th class="toogle-visibility-nome">Nome</th>
-                            <th class="toogle-visibility-cpf">CPF</th>
-                            <th class="toogle-visibility-endereco">Endereço</th>
-                            <th class="toogle-visibility-telefone">Telefone</th>
-                            <th class="toogle-visibility-email">Email</th>
-                            <th class="toogle-visibility-limite">Limite</th>
-                            <th class="toogle-visibility-ativo">Ativo</th>
-                            <th class="toogle-visibility-acoes">Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    </tbody>
-                </table>
-            </div>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Clientes | Sistema de Vendas</title>
+  <link rel="stylesheet" href="../css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/cadastro-de-clientes.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+</head>
+<body>
+  <main class="clients-page">
+    <header class="page-header">
+      <div class="page-heading">
+        <div class="heading-icon"><i class="fa fa-users" aria-hidden="true"></i></div>
+        <div>
+          <span class="eyebrow">GESTÃO COMERCIAL</span>
+          <h1>Clientes</h1>
+          <p>Cadastre, consulte e gerencie os clientes do seu negócio.</p>
         </div>
-        <div class="col-12">
-            <span>Exibindo resultados: <span id="sInitCont"></span> - <span id="sFinalCont"></span> de <span id="sTotalResultados"></span></span>
-        </div>
-        <div class="col-12">
-            <nav aria-label="Page navigation example">
-                <ul class="pagination">
-                    <li class="page-item">
-                        <a class="page-link" href="#" aria-label="Previous" id="aPaginaAnterior">
-                            <span aria-hidden="true">&laquo;</span>
-                        </a>
-                    </li>
-                    <div id="dPaginacaoResultados" style="display: flex;">
-                        <li class="page-item"><a class="page-link" href="#">1</a></li>
-                        <li class="page-item"><a class="page-link" href="#">2</a></li>
-                        <li class="page-item"><a class="page-link" href="#">3</a></li>
-                    </div>
-                    <li class="page-item">
-                    <a class="page-link" href="#" aria-label="Next" id="aPaginaPosterior">
-                      <span aria-hidden="true">&raquo;</span>
-                    </a>
-                  </li>
-                </ul>
-              </nav>
-        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-outline-secondary" id="bExportarDadosClientes">
+          <i class="fa fa-download" aria-hidden="true"></i><span>Exportar dados</span>
+        </button>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalEditarCliente" id="bCadastrarCliente">
+          <i class="fa fa-plus" aria-hidden="true"></i><span>Cadastrar cliente</span>
+        </button>
+        <button type="button" class="window-close" id="bFechar" title="Fechar janela" aria-label="Fechar janela">
+          <i class="fa fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
 
-        <!--Modals-->
-        <div class="modal fade" id="modalEditarCliente" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="modalEditarClienteTitulo">Editar cliente</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div>
-                            <input type="hidden" id="idClienteEditar"/>
-                        </div>
-                        <div class="mb-3">
-                            <div class="input-group">
-                                <div class="input-group-text">Nome</div>
-                                <input type="text" class="form-control" id="iNomeEditar">
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <div class="input-group">
-                                <div class="input-group-text">CPF</div>
-                                <input type="text" class="form-control" id="iCpfEditar">
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <div class="input-group">
-                                <div class="input-group-text">Endereço</div>
-                                <input type="text" class="form-control" id="iEnderecoEditar">
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <div class="input-group">
-                                <div class="input-group-text">Telefone</div>
-                                <input type="text" class="form-control" id="iTelefoneEditar">
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <div class="input-group">
-                                <div class="input-group-text">Email</div>
-                                <input type="text" class="form-control" id="iEmailEditar">
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <div class="input-group">
-                                <div class="input-group-text">Limite</div>
-                                <input type="number" class="form-control" id="iLimiteEditar">
-                            </div>
-                        </div>
-                        <div class="mb-3">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" id="cAtivoEditar">
-                                <label class="form-check-label" for="cAtivoEditar">Ativo</label>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" onclick="limparEdicao();">Cancelar</button>
-                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal" onclick="salvarEdicao();">Salvar</button>
-                    </div>
-                </div>
-            </div>
+    <section class="content-card visibility-card">
+      <div class="card-heading">
+        <div>
+          <h2>Colunas da tabela</h2>
+          <p>Escolha quais informações deseja visualizar.</p>
         </div>
-        <!--Fim Modals-->
+        <span class="section-icon"><i class="fa fa-sliders" aria-hidden="true"></i></span>
+      </div>
+      <div class="visibility-options">
+        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="cVisivelNome" toogle-visibility="nome" checked><label class="form-check-label" for="cVisivelNome">Nome</label></div>
+        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="cVisivelCpf" toogle-visibility="cpf" checked><label class="form-check-label" for="cVisivelCpf">CPF</label></div>
+        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="cVisivelEndereco" toogle-visibility="endereco" checked><label class="form-check-label" for="cVisivelEndereco">Endereço</label></div>
+        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="cVisivelTelefone" toogle-visibility="telefone" checked><label class="form-check-label" for="cVisivelTelefone">Telefone</label></div>
+        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="cVisivelEmail" toogle-visibility="email" checked><label class="form-check-label" for="cVisivelEmail">Email</label></div>
+        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="cVisivelLimite" toogle-visibility="limite" checked><label class="form-check-label" for="cVisivelLimite">Limite</label></div>
+        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="cVisivelAtivo" toogle-visibility="ativo" checked><label class="form-check-label" for="cVisivelAtivo">Ativo</label></div>
+        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="cVisivelAcoes" toogle-visibility="acoes" checked><label class="form-check-label" for="cVisivelAcoes">Ações</label></div>
+      </div>
+    </section>
 
-        <script src="../js/jquery-3.6.4.min.js"></script>
-        <script src="../js/bootstrap.min.js"></script>
-        <script src="../js/cadastro-de-clientes.js"></script>
-    </body>
+    <section class="content-card search-card">
+      <div class="card-heading">
+        <div>
+          <h2>Consultar clientes</h2>
+          <p>Localize um cliente pelo nome.</p>
+        </div>
+        <span class="section-icon"><i class="fa fa-search" aria-hidden="true"></i></span>
+      </div>
+      <div class="search-controls">
+        <div class="search-field">
+          <label for="iBuscarNome">Nome do cliente</label>
+          <div class="input-with-icon">
+            <i class="fa fa-search" aria-hidden="true"></i>
+            <input type="text" class="form-control" id="iBuscarNome" placeholder="Digite o nome do cliente">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-card table-card">
+      <div class="table-heading">
+        <div>
+          <h2>Lista de clientes</h2>
+          <p>Clientes cadastrados no sistema.</p>
+        </div>
+        <span class="table-label"><i class="fa fa-list" aria-hidden="true"></i> Cadastro</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table clients-table" id="tableClientes">
+          <thead>
+            <tr>
+              <th style="display:none">ID</th>
+              <th class="toogle-visibility-nome">Nome</th>
+              <th class="toogle-visibility-cpf">CPF</th>
+              <th class="toogle-visibility-endereco">Endereço</th>
+              <th class="toogle-visibility-telefone">Telefone</th>
+              <th class="toogle-visibility-email">Email</th>
+              <th class="toogle-visibility-limite">Limite</th>
+              <th class="toogle-visibility-ativo">Ativo</th>
+              <th class="toogle-visibility-acoes">Ações</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <span class="results-count">Exibindo <strong id="sInitCont"></strong>–<strong id="sFinalCont"></strong> de <strong id="sTotalResultados"></strong> clientes</span>
+        <nav aria-label="Paginação dos clientes">
+          <ul class="pagination">
+            <li class="page-item"><a class="page-link" href="#" aria-label="Página anterior" id="aPaginaAnterior"><i class="fa fa-chevron-left" aria-hidden="true"></i></a></li>
+            <div id="dPaginacaoResultados" class="pagination-pages" style="display:flex"></div>
+            <li class="page-item"><a class="page-link" href="#" aria-label="Próxima página" id="aPaginaPosterior"><i class="fa fa-chevron-right" aria-hidden="true"></i></a></li>
+          </ul>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal fade" id="modalEditarCliente" tabindex="-1" aria-labelledby="modalEditarClienteTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content client-modal">
+        <div class="modal-header">
+          <div>
+            <span class="eyebrow">GESTÃO COMERCIAL</span>
+            <h5 class="modal-title" id="modalEditarClienteTitulo">Editar cliente</h5>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="idClienteEditar">
+          <div class="form-field"><label for="iNomeEditar">Nome</label><input type="text" class="form-control" id="iNomeEditar" placeholder="Nome completo do cliente"></div>
+          <div class="form-grid">
+            <div class="form-field"><label for="iCpfEditar">CPF</label><input type="text" class="form-control" id="iCpfEditar" placeholder="000.000.000-00"></div>
+            <div class="form-field"><label for="iTelefoneEditar">Telefone</label><input type="text" class="form-control" id="iTelefoneEditar" placeholder="(00) 00000-0000"></div>
+          </div>
+          <div class="form-field"><label for="iEnderecoEditar">Endereço</label><input type="text" class="form-control" id="iEnderecoEditar" placeholder="Endereço do cliente"></div>
+          <div class="form-field"><label for="iEmailEditar">Email</label><input type="email" class="form-control" id="iEmailEditar" placeholder="cliente@exemplo.com"></div>
+          <div class="form-grid">
+            <div class="form-field"><label for="iLimiteEditar">Limite</label><input type="number" class="form-control" id="iLimiteEditar" placeholder="0,00" step="0.01"></div>
+            <div class="form-field status-field">
+              <label>Status do cadastro</label>
+              <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="cAtivoEditar" checked><label class="form-check-label" for="cAtivoEditar">Cliente ativo</label></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" onclick="limparEdicao()">Cancelar</button>
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal" onclick="salvarEdicao()"><i class="fa fa-check" aria-hidden="true"></i> Salvar cliente</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/jquery-3.6.4.min.js"></script>
+  <script src="../js/bootstrap.min.js"></script>
+  <script src="../js/cadastro-de-clientes.js"></script>
+</body>
 </html>

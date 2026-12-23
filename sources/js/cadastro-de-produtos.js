@@ -34,21 +34,23 @@ function editar(i){
 }
 
 function carregarSetores(){
-
-    $("#sSetorEditar").html("<option></option>");
+    $("#sSetorEditar").html("<option value='0'>Selecione um setor</option>");
     $("#iBuscarSetor").html("<option value='0'>Todos</option>");
-    $("#iSetorEditar").html("<option value='0'></option>")
+    $("#iSetorEditar").html("<option value='0'>Selecione um setor</option>");
 
-    $.ajax({
+    return $.ajax({
         method: "GET",
-        url: CONFIG.URL_API + "/setores",
-        success: (result) => {
-            setores = result;
-            for(var i in result){
-                $("#iBuscarSetor").append("<option value='" + result[i].id + "'>" + result[i].descricao + "</option>");
-                $("#iSetorEditar").append("<option value='" + result[i].id + "'>" + result[i].descricao + "</option>");
-            }
-        }
+        url: CONFIG.URL_API + "/setores"
+    }).done((result) => {
+        setores = Array.isArray(result) ? result : [];
+        setores.forEach((setor) => {
+            const descricao = escaparHtmlProduto(setor.descricao);
+            $("#iBuscarSetor").append(`<option value='${setor.id}'>${descricao}</option>`);
+            $("#iSetorEditar").append(`<option value='${setor.id}'>${descricao}</option>`);
+        });
+    }).fail(() => {
+        setores = [];
+        alert("Não foi possível carregar os setores. Verifique a conexão com a API.");
     });
 }
 
@@ -64,71 +66,66 @@ function changeBuscar(){
     $("#iBuscarSetor").val("0");
 }
 
+function escaparHtmlProduto(valor){
+    return String(valor == null ? "" : valor)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
 function montarSelectSetor(id_setor){
-    let setor = setores.find(s => s.id == id_setor);
+    const setor = Array.isArray(setores)
+        ? setores.find(s => String(s.id) === String(id_setor))
+        : null;
 
-    let $select = "<select class='form-control' disabled data-toggle='tooltip' data-placement='top' title='";
-    $select += setor.descricao;
-    $select += "'>"
-    $select += "<option value='";
-    $select += setor.id;
-    $select += "' selected>";
-    $select += setor.descricao;
-    $select += "</option>";
+    if(!setor){
+        return "<span class='text-muted' title='Produto sem setor válido'>Setor não informado</span>";
+    }
 
-    $select += "</select>"
-    return $select;
+    const descricao = escaparHtmlProduto(setor.descricao);
+    return `<select class='form-control' disabled title='${descricao}'><option value='${setor.id}' selected>${descricao}</option></select>`;
 }
 
 function listarProdutos(pagina){
+    const lista = Array.isArray(produtos) ? produtos : [];
+    const limite = Number(CONFIG.MAX_RESULT_PRODUCTS) || 10;
+    const indexInicial = (pagina - 1) * limite;
     $("#tableProdutos>tbody").html("");
 
-    indexInicial = (pagina - 1) * CONFIG.MAX_RESULT_PRODUCTS;
-    
-    let contShow = 0;
-
-    for(var i = indexInicial; i < indexInicial + CONFIG.MAX_RESULT_PRODUCTS; i++){
-        if(!produtos[i]) break; //Se não tiver o produto, encerra o loop
-
-        let linha = "<tr>";
-        linha += "<td style='display:none;'>";
-        linha += produtos[i].id;
-        linha += "</td>";
-        linha += "<td class='toogle-visibility-descricao'>";
-        linha += "<input type='text' class='form-control' value='" + produtos[i].descricao + "' disabled disabled data-toggle='tooltip' data-placement='top' title='" + produtos[i].descricao + "'/>";
-        linha += "</td>";
-        linha += "<td class='toogle-visibility-custo'>";
-        linha += "<input type='text' class='form-control' value='" + produtos[i].preco_custo + "' disabled />";
-        linha += "</td>";
-        linha += "<td class='toogle-visibility-venda'>";
-        linha += "<input type='text' class='form-control' value='" + produtos[i].preco_venda + "' disabled />";
-        linha += "</td>";
-        linha += "<td class='toogle-visibility-lucro'>";
-        linha += "<input type='text' class='form-control' value='" + produtos[i].porcentagem_lucro + "%' disabled/>";
-        linha += "</td>";
-        linha += "<td class='toogle-visibility-estoque'>";
-        linha += "<input type='text' class='form-control' value='" + produtos[i].quantidade_estoque + "' disabled/>";
-        linha += "</td>";
-        linha += "<td class='toogle-visibility-setor'>";
-        linha += montarSelectSetor(produtos[i].id_setor);
-        linha += "</td>";
-        linha += "<td class='toogle-visibility-acoes'>";
-        linha += "<div class='btn-group' role='group' aria-label='Basic example'><button type='button' class='btn btn-primary' onclick='editar(" + i + ");' data-bs-toggle='modal' data-bs-target='#modalEditarProduto' data-toggle='tooltip' data-placement='top' title='Editar'><i class='fa fa-edit'></i></button>&nbsp;<button type='button' class='btn btn-danger' onclick='excluir(" + i + ")' data-toggle='tooltip' data-placement='top' title='Excluir'><i class='fa fa-trash'></i></button></div>";
-        linha += "</td>";
-        linha += "</tr>";
-
-        $("#tableProdutos>tbody").append(linha);
-        contShow++;
+    if(!lista.length){
+        $("#tableProdutos>tbody").html("<tr><td colspan='8' class='text-center'>Nenhum produto cadastrado.</td></tr>");
     }
 
-    let init = produtos.length ? indexInicial + 1 : 0;
-    $("#sInitCont").text(init);
-    $("#sFinalCont").text(indexInicial + contShow);
-    $("#sTotalResultados").text(produtos.length);
+    const fim = Math.min(indexInicial + limite, lista.length);
+    for(let i = indexInicial; i < fim; i++){
+        const produto = lista[i];
+        const descricao = escaparHtmlProduto(produto.descricao);
+        let linha = `<tr>
+            <td style='display:none'>${escaparHtmlProduto(produto.id)}</td>
+            <td class='toogle-visibility-descricao'><input type='text' class='form-control' value='${descricao}' disabled title='${descricao}'></td>
+            <td class='toogle-visibility-custo'><input type='text' class='form-control' value='${escaparHtmlProduto(produto.preco_custo)}' disabled></td>
+            <td class='toogle-visibility-venda'><input type='text' class='form-control' value='${escaparHtmlProduto(produto.preco_venda)}' disabled></td>
+            <td class='toogle-visibility-lucro'><input type='text' class='form-control' value='${escaparHtmlProduto(produto.porcentagem_lucro)}%' disabled></td>
+            <td class='toogle-visibility-estoque'><input type='text' class='form-control' value='${escaparHtmlProduto(produto.quantidade_estoque)}' disabled></td>
+            <td class='toogle-visibility-setor'>${montarSelectSetor(produto.id_setor)}</td>
+            <td class='toogle-visibility-acoes'>
+                <div class='btn-group' role='group'>
+                    <button type='button' class='btn btn-primary' onclick='editar(${i})' data-bs-toggle='modal' data-bs-target='#modalEditarProduto' title='Editar'><i class='fa fa-edit'></i></button>
+                    <button type='button' class='btn btn-danger' onclick='excluir(${i})' title='Excluir'><i class='fa fa-trash'></i></button>
+                </div>
+            </td>
+        </tr>`;
+        $("#tableProdutos>tbody").append(linha);
+    }
 
-    pagina == 1 ? $("#aPaginaAnterior").addClass("disabled") : $("#aPaginaAnterior").removeClass("disabled");
-    pagina == contPaginas ? $("#aPaginaPosterior").addClass("disabled") : $("#aPaginaPosterior").removeClass("disabled");
-    if(!init) $("#aPaginaPosterior").addClass("disabled");
+    const init = lista.length ? indexInicial + 1 : 0;
+    $("#sInitCont").text(init);
+    $("#sFinalCont").text(fim);
+    $("#sTotalResultados").text(lista.length);
+    $("#aPaginaAnterior").toggleClass("disabled", pagina <= 1 || !lista.length);
+    $("#aPaginaPosterior").toggleClass("disabled", pagina >= contPaginas || !lista.length);
 }
 
 function atribuirClique(pagina){
@@ -157,16 +154,19 @@ function gerarPaginacao(contResultados){
 }
 
 function getProdutos(){
-    $("#tableProdutos>tbody").html("<tr><td colspan='7' class='text-center'><b>Carregando produtos...<b></td></tr>");
-
-    $.ajax({
+    $("#tableProdutos>tbody").html("<tr><td colspan='8' class='text-center'><b>Carregando produtos...</b></td></tr>");
+    return $.ajax({
         method: "GET",
-        url: CONFIG.URL_API + "/produtos",
-        success: (result) => {
-            produtos = result;
-            gerarPaginacao(produtos.length);
-            listarProdutos(1);
-        }
+        url: CONFIG.URL_API + "/produtos"
+    }).done((result) => {
+        produtos = Array.isArray(result) ? result : [];
+        gerarPaginacao(produtos.length);
+        listarProdutos(1);
+    }).fail((xhr) => {
+        produtos = [];
+        gerarPaginacao(0);
+        $("#tableProdutos>tbody").html("<tr><td colspan='8' class='text-center text-danger'>Não foi possível carregar os produtos.</td></tr>");
+        alert((xhr.responseJSON && xhr.responseJSON.message) || "Falha ao consultar produtos na API.");
     });
 }
 
@@ -184,52 +184,73 @@ function limparEdicao(){
     $("#iSetorEditar").val("0");
 }
 
-function salvarEdicao(){
-    if(confirm("Deseja realmente salvar os dados informados?")){
-        
-        let idProdutoEditar = $("#idProdutoEditar").val();
-        let data = {
-            descricao: $("#iDescricaoEditar").val(),
-            preco_custo: $("#iCustoEditar").val(),
-            preco_venda: $("#iVendaEditar").val(),
-            porcentagem_lucro: $("#iLucroEditar").val(),
-            quantidade_estoque: $("#iEstoqueEditar").val(),
-            id_setor: $("#iSetorEditar option:selected").val()
-        };
+function numeroCampo(valor){
+    if(valor === null || valor === undefined || String(valor).trim() === "") return NaN;
+    const texto = String(valor).trim().replace(/\s/g, "");
+    const normalizado = texto.includes(",") ? texto.replace(/\./g, "").replace(",", ".") : texto;
+    return Number(normalizado);
+}
 
-        if(idProdutoEditar){
-            $.ajax({
-                method: "PUT",
-                url: CONFIG.URL_API + "/produtos/" + idProdutoEditar,
-                data: data,
-                success: (result) => {
-                    if(result.id){
-                        alert("Produto alterado com sucesso!");
-                        getProdutos();
-                    }
-                }
-            });
-        }else{
-            $.ajax({
-                method: "POST",
-                url: CONFIG.URL_API + "/produtos/" + idProdutoEditar,
-                data: data,
-                success: (result) => {
-                    if(result.id){
-                        alert("Produto cadastrado com sucesso!");
-                        getProdutos();
-                    }
-                }
-            });
-        }
-
+function fecharModalProduto(){
+    const modalEl = document.getElementById("modalEditarProduto");
+    if(window.bootstrap && bootstrap.Modal){
+        bootstrap.Modal.getOrCreateInstance(modalEl).hide();
     }
 }
 
+function salvarEdicao(){
+    const idProdutoEditar = $("#idProdutoEditar").val();
+    const descricao = $("#iDescricaoEditar").val().trim();
+    const custo = numeroCampo($("#iCustoEditar").val());
+    const venda = numeroCampo($("#iVendaEditar").val());
+    const estoqueTexto = $("#iEstoqueEditar").val().trim();
+    const estoque = Number(estoqueTexto);
+    const idSetor = Number($("#iSetorEditar").val());
+
+    if(!descricao){ alert("Informe a descrição do produto."); $("#iDescricaoEditar").focus(); return; }
+    if(!$("#iCustoEditar").val().trim() || !Number.isFinite(custo) || custo < 0){ alert("Informe um preço de custo válido, maior ou igual a zero."); $("#iCustoEditar").focus(); return; }
+    if(!$("#iVendaEditar").val().trim() || !Number.isFinite(venda) || venda < 0){ alert("Informe um preço de venda válido, maior ou igual a zero."); $("#iVendaEditar").focus(); return; }
+    if(!estoqueTexto || !Number.isInteger(estoque) || estoque < 0){ alert("Informe uma quantidade em estoque válida: um número inteiro maior ou igual a zero."); $("#iEstoqueEditar").focus(); return; }
+    if(!idSetor || !Array.isArray(setores) || !setores.some(s => Number(s.id) === idSetor)){ alert("Selecione um setor válido para o produto."); $("#iSetorEditar").focus(); return; }
+
+    const lucro = custo > 0 ? ((venda - custo) / custo) * 100 : 0;
+    const data = {
+        descricao,
+        preco_custo: custo.toFixed(2),
+        preco_venda: venda.toFixed(2),
+        porcentagem_lucro: lucro.toFixed(2),
+        quantidade_estoque: estoque,
+        id_setor: idSetor
+    };
+
+    if(!confirm("Deseja realmente salvar os dados informados?")) return;
+
+    $.ajax({
+        method: idProdutoEditar ? "PUT" : "POST",
+        url: CONFIG.URL_API + (idProdutoEditar ? "/produtos/" + idProdutoEditar : "/produtos"),
+        data,
+        success: (result) => {
+            if(result && result.id){
+                alert(idProdutoEditar ? "Produto alterado com sucesso!" : "Produto cadastrado com sucesso!");
+                limparEdicao();
+                fecharModalProduto();
+                getProdutos();
+            }else{
+                alert("A API não confirmou a gravação do produto.");
+            }
+        },
+        error: (xhr) => {
+            const mensagem = xhr.responseJSON && xhr.responseJSON.message;
+            alert(mensagem || "Não foi possível salvar o produto. Verifique os dados e tente novamente.");
+        }
+    });
+}
+
 function calcularLucro(custo, venda){
-    let lucroEmDinheiro = Number(Number(venda) - Number(custo)).toFixed(2);
-    let porcLucro = (lucroEmDinheiro / Number(custo)) * 100;
-    return porcLucro;
+    const valorCusto = numeroCampo(custo);
+    const valorVenda = numeroCampo(venda);
+    if(!Number.isFinite(valorCusto) || !Number.isFinite(valorVenda) || valorCusto <= 0) return 0;
+    return ((valorVenda - valorCusto) / valorCusto) * 100;
 }
 
 
@@ -392,8 +413,12 @@ $(async () => {
         CONFIG = JSON.parse(text);
     });
 
-    carregarSetores();
-    getProdutos();
+    try {
+        await carregarSetores();
+        await getProdutos();
+    } catch (erro) {
+        console.error("Falha ao inicializar cadastro de produtos:", erro);
+    }
 
     $("[id^=cVisivel]").each((index, element) => {
         $(element).attr("checked", true);
@@ -421,7 +446,7 @@ $(async () => {
         let custo = $("#iCustoEditar").val();
         let venda = $("#iVendaEditar").val();
         
-        if(custo && venda){
+        if(custo.trim() !== "" && venda.trim() !== ""){
             let porcLucro = calcularLucro(custo, venda);
             $("#iLucroEditar").val(Number(porcLucro).toFixed(2));
         }else{
@@ -433,7 +458,7 @@ $(async () => {
         let custo = $("#iCustoEditar").val();
         let venda = $("#iVendaEditar").val();
         
-        if(custo && venda){
+        if(custo.trim() !== "" && venda.trim() !== ""){
             let porcLucro = calcularLucro(custo, venda);
             $("#iLucroEditar").val(Number(porcLucro).toFixed(2));
         }else{
